@@ -26,7 +26,7 @@ function recFor(occ: string): Card[] {
 
 export default function Page() {
   const [msgs, setMsgs] = useState<Msg[]>([
-    { from: "agent", text: "Welcome to The Winners Circle. I'm the Fit Agent — Wilfred's AI fit consultant, here 24/7 for men of size." },
+    { from: "agent", text: "Welcome to The Winners Circle. I'm TheWinnersCircleFitAgent — Wilfred's AI fit consultant, here 24/7 for men of size." },
     { from: "agent", text: "Everything here is made to measure, 5XL & up — cut from YOUR measurements, not a rack size sized up. Let's find your fit. What are you getting dressed for?" },
   ]);
   const [step, setStep] = useState<"occasion" | "size" | "problems" | "scan" | "lead" | "done">("occasion");
@@ -71,7 +71,7 @@ export default function Page() {
     setStep("done");
   }
   function faq(q: string) { say([{ from: "user", text: q }, { from: "agent", text: FAQS[q] }]); }
-  const summary = `FIT AGENT SUMMARY — The Winners Circle\nName: ${name}\nContact: ${contact}\nUsual size: ${size}\nOccasion: ${occasion}\nFit problems: ${problems.length ? problems.join(", ") : "None specified"}\nRecommended: ${cards.map((c) => `${c.title} (${c.price})`).join(" / ")}\nScan: Please send my free at-home measurement scan link.${notes ? `\nNotes / event date: ${notes}` : ""}`;
+  const summary = `TheWinnersCircleFitAgent SUMMARY — The Winners Circle\nName: ${name}\nContact: ${contact}\nUsual size: ${size}\nOccasion: ${occasion}\nFit problems: ${problems.length ? problems.join(", ") : "None specified"}\nRecommended: ${cards.map((c) => `${c.title} (${c.price})`).join(" / ")}\nScan: Please send my free at-home measurement scan link.${notes ? `\nNotes / event date: ${notes}` : ""}`;
   async function copySummary() { try { await navigator.clipboard.writeText(summary); } catch { const t = document.createElement("textarea"); t.value = summary; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); } setCopied(true); }
 
   const chip = (label: string, onClick: () => void, active = false) => (
@@ -86,7 +86,7 @@ export default function Page() {
         <div style={{ position: "absolute", inset: 0, background: "linear-gradient(transparent 30%, #0a0a0a)" }} />
         <div style={{ position: "absolute", bottom: 10, left: 16, right: 16 }}>
           <div style={{ color: "#c9a227", letterSpacing: 3, fontSize: 12, fontWeight: 700 }}>THE WINNERS CIRCLE — HOUSTON</div>
-          <h1 style={{ margin: "4px 0", fontSize: 32 }}>The Winners Circle — Fit Agent</h1>
+          <h1 style={{ margin: "4px 0", fontSize: 27 }}>TheWinnersCircleFitAgent</h1>
           <p style={{ margin: 0, color: "#d8d2c0", fontSize: 15 }}>Wilfred&apos;s AI fit consultant for men of size. 5XL &amp; up, made to measure.</p>
         </div>
       </header>
