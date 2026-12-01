@@ -37,6 +37,7 @@ export default function Page() {
   const [name, setName] = useState(""); const [contact, setContact] = useState(""); const [notes, setNotes] = useState("");
   const [copied, setCopied] = useState(false); const [err, setErr] = useState("");
   const [saving, setSaving] = useState(false); const [saved, setSaved] = useState(false);
+  const [problemsDone, setProblemsDone] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs, step]);
 
@@ -44,16 +45,23 @@ export default function Page() {
 
   function pickOccasion(o: string) {
     const rec = recFor(o); setOccasion(o); setCards(rec);
-    say([{ from: "user", text: o }, { from: "agent", text: o === "Wedding / gala" ? "For a wedding or gala, there's one answer — the garment built for the biggest man in the room:" : "Here's what I'd put you in for that:" }, ...rec.map((c) => ({ from: "agent" as const, text: `${c.title} — ${c.price}`, card: c })), { from: "agent", text: "Now — what size do you usually wear in stores?" }]);
-    setStep("size");
+    const editing = !!size || problemsDone;
+    say([{ from: "user", text: o }, { from: "agent", text: o === "Wedding / gala" ? "For a wedding or gala, there's one answer — the garment built for the biggest man in the room:" : "Here's what I'd put you in for that:" }, ...rec.map((c) => ({ from: "agent" as const, text: `${c.title} — ${c.price}`, card: c })), { from: "agent", text: editing ? "Occasion updated. Everything else you picked is saved — use the YOUR FIT bar above to change anything else, or keep going below." : "Now — what size do you usually wear in stores?" }]);
+    setStep(problemsDone ? "lead" : size ? "problems" : "size");
   }
   function pickSize(s: string) {
     setSize(s);
-    say([{ from: "user", text: s }, { from: "agent", text: `Got it — usual store size ${s}. Store sizes are exactly the problem. Tell me where clothes usually fail you — tap everything that applies, then tap Done.` }]);
-    setStep("problems");
+    say([{ from: "user", text: s }, { from: "agent", text: problemsDone ? `Size updated to ${s}. Everything else is saved — keep going below.` : `Got it — usual store size ${s}. Store sizes are exactly the problem. Tell me where clothes usually fail you — tap everything that applies, then tap Done.` }]);
+    setStep(problemsDone ? "lead" : "problems");
+  }
+  function editTo(target: "occasion" | "size" | "problems") {
+    setStep(target);
+    say([{ from: "agent", text: target === "occasion" ? "No problem — pick a new occasion below. Your other answers stay saved." : target === "size" ? "No problem — pick a new usual size below. Your other answers stay saved." : "No problem — update where clothes fail you below, then tap Done. Your other answers stay saved." }]);
   }
   function toggleProblem(p: string) { setProblems((prev) => prev.includes(p) ? prev.filter((x) => x !== p) : [...prev, p]); }
   function doneProblems() {
+    const firstTime = !problemsDone; setProblemsDone(true);
+    if (!firstTime) { say([{ from: "user", text: problems.length ? problems.join(", ") : "No specific problems" }, { from: "agent", text: "Fit problems updated. Keep going below to get your free scan link." }]); setStep("lead"); return; }
     say([{ from: "user", text: problems.length ? problems.join(", ") : "No specific problems" }, { from: "agent", text: "That's exactly what made-to-measure fixes — your garment is cut around those problems, not despite them." }, { from: "agent", text: "Here's your next step — the FREE at-home measurement scan:\n\n• 30 seconds, 200+ measurements\n• Done privately at home — no store trip, nobody watching\n• Your measurements are saved as YOUR pattern for easy reorders\n\nThere's no public scan link — Wilfred sends it personally. Leave your name and a phone or email below, and he'll send your free scan link and follow up on your fit." }]);
     setStep("lead");
   }
@@ -90,6 +98,17 @@ export default function Page() {
           <p style={{ margin: 0, color: "#d8d2c0", fontSize: 15 }}>Wilfred&apos;s AI fit consultant for men of size. 5XL &amp; up, made to measure.</p>
         </div>
       </header>
+
+      {(occasion || size || problemsDone) && (
+        <nav aria-label="Your fit selections" style={{ position: "sticky", top: 0, zIndex: 5, background: "#111", borderBottom: "1px solid #c9a22766", padding: "10px 14px" }}>
+          <div style={{ color: "#888", fontSize: 11, letterSpacing: 2, marginBottom: 6 }}>YOUR FIT — TAP ANY ITEM TO CHANGE IT</div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+            <button onClick={() => editTo("occasion")} style={{ background: step === "occasion" ? "#c9a227" : "#1c1c1c", color: step === "occasion" ? "#000" : "#f5f0e6", border: "1px solid #c9a227", borderRadius: 999, padding: "7px 12px", fontSize: 13, cursor: "pointer" }}>Occasion: {occasion || "—"} ✎</button>
+            <button onClick={() => editTo("size")} style={{ background: step === "size" ? "#c9a227" : "#1c1c1c", color: step === "size" ? "#000" : "#f5f0e6", border: "1px solid #c9a227", borderRadius: 999, padding: "7px 12px", fontSize: 13, cursor: "pointer" }}>Size: {size || "—"} ✎</button>
+            <button onClick={() => editTo("problems")} style={{ background: step === "problems" ? "#c9a227" : "#1c1c1c", color: step === "problems" ? "#000" : "#f5f0e6", border: "1px solid #c9a227", borderRadius: 999, padding: "7px 12px", fontSize: 13, cursor: "pointer" }}>Fit problems: {problemsDone ? (problems.length ? `${problems.length} picked` : "None") : "—"} ✎</button>
+          </div>
+        </nav>
+      )}
 
       <section style={{ flex: 1, padding: "16px", display: "flex", flexDirection: "column", gap: 10 }}>
         {msgs.map((m, i) => (
