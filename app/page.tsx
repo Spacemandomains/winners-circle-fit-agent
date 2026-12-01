@@ -36,6 +36,7 @@ export default function Page() {
   const [cards, setCards] = useState<Card[]>([]);
   const [name, setName] = useState(""); const [contact, setContact] = useState(""); const [notes, setNotes] = useState("");
   const [copied, setCopied] = useState(false); const [err, setErr] = useState("");
+  const [saving, setSaving] = useState(false); const [saved, setSaved] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs, step]);
 
@@ -56,11 +57,17 @@ export default function Page() {
     say([{ from: "user", text: problems.length ? problems.join(", ") : "No specific problems" }, { from: "agent", text: "That's exactly what made-to-measure fixes — your garment is cut around those problems, not despite them." }, { from: "agent", text: "Here's your next step — the FREE at-home measurement scan:\n\n• 30 seconds, 200+ measurements\n• Done privately at home — no store trip, nobody watching\n• Your measurements are saved as YOUR pattern for easy reorders\n\nThere's no public scan link — Wilfred sends it personally. Leave your name and a phone or email below, and he'll send your free scan link and follow up on your fit." }]);
     setStep("lead");
   }
-  function submitLead() {
+  async function submitLead() {
     if (!name.trim()) { setErr("Please add your first name."); return; }
     if (!contact.trim()) { setErr("Please add a phone number or email — that's how Wilfred sends your free scan link."); return; }
-    setErr("");
-    say([{ from: "user", text: `${name} — ${contact}` }, { from: "agent", text: `You're in, ${name}. Here's your fit summary. Send it to Wilfred on Messenger (copy it, tap the Messenger button, paste it in) and he'll send your free scan link personally.` }]);
+    setErr(""); setSaving(true);
+    let ok = false;
+    try {
+      const r = await fetch("/api/lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: name.trim(), contact: contact.trim(), size, occasion, problems, recommended: cards.map((c) => `${c.title} (${c.price})`).join(" / "), notes: notes.trim() }) });
+      ok = r.ok;
+    } catch { ok = false; }
+    setSaving(false); setSaved(ok);
+    say([{ from: "user", text: `${name} — ${contact}` }, { from: "agent", text: ok ? `You're in, ${name} — your fit request is saved and Wilfred has it. He'll send your free scan link to ${contact.trim()} personally. You can also send him your summary on Messenger below to reach him faster.` : `You're in, ${name}. Here's your fit summary. Send it to Wilfred on Messenger (copy it, tap the Messenger button, paste it in) and he'll send your free scan link personally.` }]);
     setStep("done");
   }
   function faq(q: string) { say([{ from: "user", text: q }, { from: "agent", text: FAQS[q] }]); }
@@ -101,7 +108,7 @@ export default function Page() {
               {cards[0] && <a href={cards[0].url} target="_blank" rel="noreferrer" style={{ background: "#1c1c1c", color: "#f5f0e6", border: "1px solid #c9a227", padding: "10px 16px", borderRadius: 999, textDecoration: "none", fontWeight: 700, fontSize: 14 }}>Shop: {cards[0].title} →</a>}
               <button onClick={() => location.reload()} style={{ background: "transparent", color: "#aaa", border: "1px solid #444", borderRadius: 999, padding: "10px 16px", cursor: "pointer" }}>Start over</button>
             </div>
-            <p style={{ color: "#aaa", fontSize: 13, marginBottom: 0 }}>Copy your summary first, then tap Messenger and paste it in — Wilfred will send your free scan link personally.</p>
+            <p style={{ color: "#aaa", fontSize: 13, marginBottom: 0 }}>{saved ? "Your fit request is saved in Wilfred's system — he'll send your free scan link to the contact you gave. Messenger is optional, for reaching him faster." : "Copy your summary first, then tap Messenger and paste it in — Wilfred will send your free scan link personally."}</p>
           </div>
         )}
         <div ref={endRef} />
@@ -117,7 +124,7 @@ export default function Page() {
             <input value={contact} onChange={(e) => setContact(e.target.value)} placeholder="Phone or email (Wilfred sends your scan link here)" style={{ padding: 12, borderRadius: 10, border: "1px solid #444", background: "#161616", color: "#fff", fontSize: 16 }} />
             <input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Event date / notes (optional)" style={{ padding: 12, borderRadius: 10, border: "1px solid #444", background: "#161616", color: "#fff", fontSize: 16 }} />
             {err && <div style={{ color: "#f87171", fontSize: 14 }}>{err}</div>}
-            <button onClick={submitLead} style={{ background: "#c9a227", color: "#000", border: 0, borderRadius: 999, padding: "12px 22px", fontWeight: 800, cursor: "pointer", fontSize: 16 }}>Get my free scan link →</button>
+            <button onClick={submitLead} disabled={saving} style={{ background: "#c9a227", color: "#000", border: 0, borderRadius: 999, padding: "12px 22px", fontWeight: 800, cursor: "pointer", fontSize: 16, opacity: saving ? 0.6 : 1 }}>{saving ? "Saving your fit request…" : "Get my free scan link →"}</button>
           </div>
         )}
         <div style={{ marginTop: 12 }}>
