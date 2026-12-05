@@ -5,7 +5,7 @@ type Msg = { from: "agent" | "user"; text: string; card?: Card };
 type Card = { title: string; price: string; note: string; url: string; cta: string };
 
 const TUX: Card = { title: "The Black Tuxedo", price: "$5,000", note: "$700 secures the appointment, $4,300 due at the measurement session. One garment, in one color, built for one man — made to measure.", url: "https://www.theblacktuxedoproject.store", cta: "See The Black Tuxedo" };
-const TRACK: Card = { title: "The Race Track Suit", price: "$375", note: "Track Black or Green. Made to measure, 5XL & up — cut from your measurements, not sized up.", url: "https://winners-circle-tracksuit-store.vercel.app", cta: "Shop the Race Track Suit" };
+const TRACK: Card = { title: "The Race Track Suit", price: "$600", note: "Track Black or Green. Made to measure, 5XL & up — cut from your measurements, not sized up.", url: "https://winners-circle-tracksuit-store.vercel.app", cta: "Shop the Race Track Suit" };
 const POLO: Card = { title: "The Tailored Polo", price: "$225", note: "Made to measure for big & tall men. Your numbers become your pattern.", url: "https://winners-circle-tracksuit-store.vercel.app", cta: "Shop Winners Circle" };
 
 const OCCASIONS = ["Wedding / gala", "Church", "Date night", "Everyday / work", "Photos / event", "Just upgrading my wardrobe"];
