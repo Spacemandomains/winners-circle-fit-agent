@@ -150,7 +150,7 @@ export default function Page() {
           <div style={{ color: "#888", fontSize: 12, letterSpacing: 2, marginBottom: 6 }}>QUICK QUESTIONS</div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>{Object.keys(FAQS).map((q) => <button key={q} onClick={() => faq(q)} style={{ background: "transparent", color: "#d8d2c0", border: "1px solid #444", borderRadius: 999, padding: "7px 12px", fontSize: 13, cursor: "pointer" }}>{q}</button>)}</div>
         </div>
-        <p style={{ color: "#777", fontSize: 12, textAlign: "center", margin: "14px 0 2px" }}>Built by Wilfred Lee — I build AI agents for businesses, and I built this one for my own brand first.<br />The Winners Circle · By appointment · Leave your name and phone or email in the chat — your fit request is captured and saved, and Wilfred books you in</p>
+        <p style={{ color: "#777", fontSize: 12, textAlign: "center", margin: "14px 0 2px" }}>Built by Wilfred Lee — I build AI agents for businesses, and I built this one for my own brand first.<br />The Winners Circle · By appointment · Leave your name and phone or email above — your fit request is saved, and Wilfred books your appointment and sends your free scan link</p>
       </footer>
     </main>
   );
