@@ -13,7 +13,7 @@ const SIZES = ["3XL", "4XL", "5XL", "6XL", "7XL", "8XL+"];
 const PROBLEMS = ["Neck too tight", "Tight across the stomach", "Sleeves wrong length", "Pants too long / short", "Shirt pulls at buttons", "Everything is boxy", "Nothing in stores fits"];
 const FAQS: Record<string, string> = {
   "How does made-to-measure work?": "You take the free at-home scan (30 seconds, 200+ measurements). Those measurements become your personal pattern, and your garment is made to that pattern — about 2 weeks to make once your measurements are in. Your pattern is saved for reorders.",
-  "Where are you?": "The Winners Circle is at 9934 Jones Road Suite L4, Houston, TX 77065 — by appointment.",
+  "Where are you?": "The Winners Circle works by appointment only — there's no walk-in address to publish. Start the fit chat here and leave your name and phone or email: your fit request is captured and saved, and Wilfred books your appointment from there and sends your free at-home scan link.",
   "Returns?": "Custom made-to-measure orders are all sales final. The sole remedy is repair or remake within 7 days — that's the store's policy, because the garment is made for one body only: yours.",
   "How much is the scan?": "Free. The at-home measurement scan costs nothing — 30 seconds, 200+ measurements, done privately at home. Wilfred sends you the scan link personally after you leave your contact info here.",
 };
@@ -150,7 +150,7 @@ export default function Page() {
           <div style={{ color: "#888", fontSize: 12, letterSpacing: 2, marginBottom: 6 }}>QUICK QUESTIONS</div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>{Object.keys(FAQS).map((q) => <button key={q} onClick={() => faq(q)} style={{ background: "transparent", color: "#d8d2c0", border: "1px solid #444", borderRadius: 999, padding: "7px 12px", fontSize: 13, cursor: "pointer" }}>{q}</button>)}</div>
         </div>
-        <p style={{ color: "#777", fontSize: 12, textAlign: "center", margin: "14px 0 2px" }}>Built by Wilfred Lee — I build AI agents for businesses, and I built this one for my own brand first.<br />The Winners Circle · 9934 Jones Road Suite L4, Houston, TX 77065 · By appointment</p>
+        <p style={{ color: "#777", fontSize: 12, textAlign: "center", margin: "14px 0 2px" }}>Built by Wilfred Lee — I build AI agents for businesses, and I built this one for my own brand first.<br />The Winners Circle · By appointment · Leave your name and phone or email in the chat — your fit request is captured and saved, and Wilfred books you in</p>
       </footer>
     </main>
   );
